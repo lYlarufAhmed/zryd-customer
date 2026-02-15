@@ -1,0 +1,16 @@
+export default {
+  Pin: require('../assets/images/Pin.jpg'),
+  CleanShot20231011At164602: require('../assets/images/CleanShot20231011At164602.png'),
+  CleanShot20231011At174814: require('../assets/images/CleanShot20231011At174814.png'),
+  Screenshot20240208At72748PM: require('../assets/images/Screenshot20240208At72748PM.png'),
+  Screenshot20240208At727BackgroundRemoved48PM: require('../assets/images/Screenshot20240208At727BackgroundRemoved48PM.png'),
+  PinMap: require('../assets/images/PinMap.png'),
+  PhotoRoom20240208130323: require('../assets/images/PhotoRoom20240208130323.png'),
+  PhotoRoom20240208130310: require('../assets/images/PhotoRoom20240208130310.png'),
+  PhotoRoom20240208130254: require('../assets/images/PhotoRoom20240208130254.png'),
+  Image1: require('../assets/images/Image(1).png'),
+  erydlogopngblackandyellow: require('../assets/images/ERYDLOGOPNGBLACKANDYELLOW.png'),
+  excitedlogo: require('../assets/images/ExcitedLogo.png'),
+  untitleddesign202408081204540000: require('../assets/images/UntitledDesign202408081204540000.png'),
+  largererydlogo: require('../assets/images/LargerERYDLOGO.png'),
+};

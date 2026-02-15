@@ -1,0 +1,78 @@
+name: build-android
+on:
+  push:
+    branches:
+      - main
+      - master
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Setup repo
+        uses: actions/checkout@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20.x
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v7
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          {
+            yarn install
+          } 2>&1 | tee -a build.log
+
+      - name: Install expect
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          {
+            sudo apt-get install expect
+          } 2>&1 | tee -a build.log
+
+      - name: Initialize Project (eas init)
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          {
+            expect ./buildconfig/eas-init.exp
+          } 2>&1 | tee -a build.log
+
+      - name: Build Project (eas build)
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          {
+            expect ./buildconfig/eas-build-android.exp
+          } 2>&1 | tee -a build.log
+
+      - name: Submit Project (eas submit)
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          {
+            expect ./buildconfig/eas-submit-android.exp
+          } 2>&1 | tee -a build.log
+
+      - name: The publication has failed
+        if: ${{ failure() }}
+        run: |
+          curl -X POST https://api.draftbit.com/report-mobile-publishing-status -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer draftbit-is-greatest-ever" -d '{"action":"ReportFailure","platform":"Android","appUuid":"ZTnxqx8K","userUuid":"kJJobVGT","error":"${{ toJSON(steps.cmd.outputs.stderr) }}"}'
+
+          lastLogs=$(tail -n 50 build.log)
+          curl -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer draftbit-is-greatest-ever" -d '{"platform":"Android","appUuid":"ZTnxqx8K"}' -X POST https://api.draftbit.com/report-build-logs
+
+      - name: The publication has succeeded
+        if: ${{ success() }}
+        run: |
+          curl -X POST https://api.draftbit.com/report-mobile-publishing-status -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer draftbit-is-greatest-ever" -d '{"action":"ReportSuccess","platform":"Android","appUuid":"ZTnxqx8K","userUuid":"kJJobVGT","error":"${{ toJSON(steps.cmd.outputs.stderr) }}"}'
